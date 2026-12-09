@@ -1654,10 +1654,13 @@ runs:
         cd "$COMMON_KERNEL_FOLDER"
         KERNEL_VERSION="${{ env.KERNEL_VER }}"
         
+        # CONFIG_BPF_STREAM_PARSER adds strp/copied_seq/ingress_bytes to struct sk_psock,
+        # which changes the CRC of every exported symbol taking struct sock*. Stock
+        # OnePlus kernels leave it off, so enabling it breaks vendor tls.ko/bluetooth.ko.
         if [[ "$KERNEL_VERSION" == "6.12" ]] || [[ "$OP_BRANCH" == wild/mt* ]]; then
           echo "::debug::Skipping CONFIG_BPF_STREAM_PARSER for $KERNEL_VERSION / $OP_BRANCH"
         else
-          echo "CONFIG_BPF_STREAM_PARSER=y" >> "$COMMON_KERNEL_FOLDER/arch/arm64/configs/gki_defconfig"
+          echo "::debug::Skipping CONFIG_BPF_STREAM_PARSER to keep vendor module ABI"
         fi
         
         cat >> "$COMMON_KERNEL_FOLDER/arch/arm64/configs/gki_defconfig" <<EOF
